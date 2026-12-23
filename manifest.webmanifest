@@ -1,0 +1,26 @@
+{
+  "name": "불안에 흔들리는 당신에게",
+  "short_name": "불안에 흔들리는",
+  "description": "고전 철학과 AI 시대의 명상이 건네는 12통의 심야 10분 오디오 편지 · 송영섭",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1420",
+  "theme_color": "#0e1420",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

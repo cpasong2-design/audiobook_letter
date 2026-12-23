@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>불안에 흔들리는 당신에게</title>
+<meta name="theme-color" content="#0e1420">
+<meta name="description" content="고전 철학과 AI 시대의 명상이 건네는 12통의 심야 10분 오디오 편지 · 송영섭">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="불안에 흔들리는 당신에게">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600&display=swap">
+<meta property="og:title" content="불안에 흔들리는 당신에게">
+<meta property="og:description" content="고전 철학과 AI 시대의 명상이 건네는 12통의 심야 10분 오디오 편지">
+<meta property="og:image" content="cover.jpg">
+<style>
+  :root {
+    --bg: #0e1420;
+    --bg-soft: #151d2d;
+    --card: rgba(24, 33, 50, 0.86);
+    --card-border: rgba(230, 184, 115, 0.16);
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #f4efe6;
+    --muted: #aab3c2;
+    --dim: #7f899c;
+    --gold: #e6b873;
+    --gold-deep: #c9964f;
+    --gold-soft: rgba(230, 184, 115, 0.14);
+    --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(900px 520px at 50% -120px, rgba(58, 82, 122, 0.34), transparent 65%),
+      radial-gradient(600px 420px at 15% 18%, rgba(230, 184, 115, 0.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 18px 16px 24px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 820px) {
+    .wrap {
+      padding: 32px 28px 48px;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .left-col {
+      position: sticky;
+      top: 24px;
+    }
+  }
+
+  .left-col, .right-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Cover Hero */
+  .cover-card {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--card-border);
+    aspect-ratio: 3 / 4;
+    background: #0d1624;
+  }
+
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cover-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg,
+        rgba(8, 13, 24, 0.56) 0%,
+        rgba(8, 13, 24, 0.28) 38%,
+        rgba(8, 13, 24, 0.14) 62%,
+        rgba(8, 13, 24, 0.66) 100%);
+    pointer-events: none;
+  }
+
+  .cover-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 24px 24px;
+    text-align: center;
+  }
+
+  .cover-title {
+    margin: 12px 0 0;
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: clamp(29px, 7.6vw, 36px);
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: #fbf7ee;
+    text-shadow: 0 3px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  .cover-sub {
+    margin: 12px auto 0;
+    max-width: 260px;
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: rgba(244, 239, 230, 0.9);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  }
+
+  .cover-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cover-author {
+    font-size: 14px;
+    color: rgba(244, 239, 230, 0.92);
+    letter-spacing: 0.06em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+
+  .cover-cta {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    min-height: 48px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f0c98a 0%, #d8a256 100%);
+    color: #161822;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+
+  .cover-cta:active { transform: scale(0.97); filter: brightness(0.95); }
+
+  /* Player Card */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+  }
+
+  .now-label {
+    font-size: 12.5px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .now-title {
+    margin: 0;
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .now-meta {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .progress-wrap {
+    margin-top: 16px;
+  }
+
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-top: -5.5px;
+    box-shadow: 0 0 0 4px rgba(230, 184, 115, 0.22);
+  }
+
+  .range::-moz-range-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: none;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: -2px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    border-radius: 999px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+
+  .icon-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.12); }
+
+  .play-btn {
+    appearance: none;
+    border: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f0c98a 0%, #d49c4f 100%);
+    color: #161822;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 22px rgba(230, 184, 115, 0.28);
+    transition: transform 0.12s ease;
+  }
+
+  .play-btn:active { transform: scale(0.94); }
+
+  .sub-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .chip-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chip-btn.active {
+    border-color: rgba(230, 184, 115, 0.55);
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+
+  .timer-note {
+    font-size: 12px;
+    color: var(--gold);
+    text-align: center;
+    margin-top: 8px;
+    min-height: 16px;
+  }
+
+  /* Episode List */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-bottom: -4px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .section-head span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .ep-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ep-row {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 13px 15px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    min-height: 62px;
+  }
+
+  .ep-row:active { transform: scale(0.99); }
+
+  .ep-row.active {
+    border-color: rgba(230, 184, 115, 0.6);
+    background: linear-gradient(135deg, rgba(230, 184, 115, 0.13), rgba(24, 33, 50, 0.92));
+  }
+
+  .ep-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.06);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ep-row.active .ep-num {
+    background: var(--gold);
+    color: #161822;
+  }
+
+  .ep-info { min-width: 0; }
+
+  .ep-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+    margin-bottom: 2px;
+  }
+
+  .ep-desc {
+    font-size: 12.8px;
+    color: var(--muted);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ep-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ep-done {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Author & Book Promo Card */
+  .book-card {
+    background: linear-gradient(145deg, rgba(30, 41, 61, 0.92), rgba(18, 25, 39, 0.94));
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .book-card h3 {
+    margin: 0;
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: 17px;
+    color: var(--gold);
+  }
+
+  .book-card p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(244, 239, 230, 0.88);
+    line-height: 1.6;
+  }
+
+  .book-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: var(--gold-soft);
+    border: 1px solid rgba(230, 184, 115, 0.5);
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-top: 4px;
+    transition: background 0.14s ease;
+  }
+
+  .book-link:active { background: rgba(230, 184, 115, 0.24); }
+
+  .notice {
+    font-size: 12px;
+    color: var(--dim);
+    text-align: center;
+    line-height: 1.55;
+    padding: 4px 8px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left-col">
+    <div class="cover-card">
+      <img class="cover-img" src="cover.jpg" alt="불안에 흔들리는 당신에게 표지">
+      <div class="cover-scrim"></div>
+      <div class="cover-text">
+        <div>
+          <h1 class="cover-title">불안에 흔들리는<br>당신에게</h1>
+          <p class="cover-sub">고전 철학과 명상이 건네는<br>12통의 위로의 편지</p>
+        </div>
+        <div class="cover-bottom">
+          <div class="cover-author">송영섭 엮음 · 전 12화 · 1시간 52분</div>
+          <button class="cover-cta" id="heroPlayBtn" type="button">▶ 1화부터 듣기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="playerPanel">
+      <div class="now-label" id="nowLabel">제1화 · 재생 대기</div>
+      <h2 class="now-title" id="nowTitle">밤에 잠이 안 올 때</h2>
+      <p class="now-meta" id="nowMeta">세네카 · 마르쿠스 아우렐리우스 · 『AI 시대의 명상』 7-2장</p>
+
+      <div class="progress-wrap">
+        <input class="range" id="seekBar" type="range" min="0" max="100" step="0.5" value="0" aria-label="재생 위치">
+        <div class="time-row">
+          <span id="curTime">00:00</span>
+          <span id="durTime">09:46</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="icon-btn" id="prevBtn" type="button" aria-label="이전 화">이전</button>
+        <button class="icon-btn" id="back15Btn" type="button" aria-label="15초 뒤로">-15초</button>
+        <button class="play-btn" id="playBtn" type="button" aria-label="재생 또는 일시정지">▶</button>
+        <button class="icon-btn" id="fwd15Btn" type="button" aria-label="15초 앞으로">+15초</button>
+        <button class="icon-btn" id="nextBtn" type="button" aria-label="다음 화">다음</button>
+      </div>
+
+      <div class="sub-controls">
+        <button class="chip-btn" id="speedBtn" type="button">속도 1.0x</button>
+        <button class="chip-btn active" id="autoNextBtn" type="button">자동 이어듣기 켬</button>
+        <button class="chip-btn" id="sleepBtn" type="button">수면 타이머 꺼짐</button>
+      </div>
+      <div class="timer-note" id="timerNote"></div>
+    </div>
+  </div>
+
+  <div class="right-col">
+    <div class="section-head">
+      <h2>12통의 편지 목록</h2>
+      <span id="doneSummary">총 1시간 52분 14초</span>
+    </div>
+
+    <div class="ep-list" id="epList"></div>
+
+    <div class="book-card">
+      <h3>저자 소개 · 송영섭</h3>
+      <p>35년간 공인회계사로 숫자의 세계에서 살았고, 2009년 시인으로 등단했습니다. 붓다의 가르침과 뇌과학, 칼 융의 심리학을 공부하며 『AI 시대의 명상 — 알고리즘이 나를 알기 전에』를 썼습니다. 여전히 흔들리지만 다시 알아차림으로 돌아오는 평범한 명상 수행자의 마음으로 이 12통의 편지를 엮었습니다.</p>
+      <a class="book-link" href="https://product.kyobobook.co.kr/detail/S000221942078" target="_blank" rel="noopener">『AI 시대의 명상』 교보문고 종이책 보러 가기 →</a>
+    </div>
+
+    <p class="notice">
+      이 오디오북의 낭독은 인공지능 음성(AI 보이스)으로 제작되었습니다.<br>
+      대본은 송영섭의 『AI 시대의 명상』과 동서양 고전 철학의 통찰을 바탕으로 새롭게 다듬어 엮었습니다.
+    </p>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const EPISODES = [
+  { id: 1, file: "audio/ep01.m4a", title: "밤에 잠이 안 올 때", meta: "세네카 · 마르쿠스 아우렐리우스 · 7-2장", dur: 586.3, durText: "09:46" },
+  { id: 2, file: "audio/ep02.m4a", title: "내 뜻대로 안 될 때", meta: "에픽테토스 · 세네카 · 5-4장 · 6-2장", dur: 573.4, durText: "09:33" },
+  { id: 3, file: "audio/ep03.m4a", title: "사람 관계에 지칠 때", meta: "쇼펜하우어 · 세네카 · 3-3장 · 8-3장", dur: 568.4, durText: "09:28" },
+  { id: 4, file: "audio/ep04.m4a", title: "몸이 아프고 나이 듦이 걱정될 때", meta: "상윳타 니까야(두 번째 화살) · 쇼펜하우어 · 6-5장 · 7-6장", dur: 590.9, durText: "09:51" },
+  { id: 5, file: "audio/ep05.m4a", title: "지나간 일이 후회될 때", meta: "니체(아모르 파티) · 칼 융 · 3-1장 · 에필로그", dur: 514.4, durText: "08:34" },
+  { id: 6, file: "audio/ep06.m4a", title: "마음이 조급하고 분주할 때", meta: "세네카 · 에픽테토스 · 1-1장 · 2-1장", dur: 555.7, durText: "09:16" },
+  { id: 7, file: "audio/ep07.m4a", title: "아무 이유 없이 외로울 때", meta: "쇼펜하우어 · 니체 · 7-5장 · 8-1장", dur: 555.6, durText: "09:16" },
+  { id: 8, file: "audio/ep08.m4a", title: "화가 치밀고 억울할 때", meta: "마르쿠스 아우렐리우스 · 에픽테토스 · 3-4장 · 4-4장", dur: 546.9, durText: "09:07" },
+  { id: 9, file: "audio/ep09.m4a", title: "일과 책임이 버거울 때", meta: "세네카 · 칼 융 · 3-2장 · 3-5장", dur: 540.8, durText: "09:01" },
+  { id: 10, file: "audio/ep10.m4a", title: "나만 뒤처진 것 같을 때", meta: "니체 · 세네카 · 1-2장 · 1-4장", dur: 557.4, durText: "09:17" },
+  { id: 11, file: "audio/ep11.m4a", title: "돈·앞날이 불안할 때", meta: "에픽테토스 · 세네카 · 1-1장 · 4-6장", dur: 569.8, durText: "09:30" },
+  { id: 12, file: "audio/ep12.m4a", title: "오늘을 잘 닫고 싶을 때", meta: "마르쿠스 아우렐리우스 · 세네카 · 글림스 명상 · 에필로그", dur: 575.2, durText: "09:35" }
+];
+
+const SPEEDS = [0.9, 1.0, 1.1, 1.2];
+const SLEEP_MODES = [
+  { key: "off", label: "수면 타이머 꺼짐" },
+  { key: "15", label: "15분 후 정지" },
+  { key: "30", label: "30분 후 정지" },
+  { key: "end", label: "이번 화 끝나면 정지" }
+];
+
+const audio = document.getElementById("audio");
+const epListEl = document.getElementById("epList");
+const nowLabel = document.getElementById("nowLabel");
+const nowTitle = document.getElementById("nowTitle");
+const nowMeta = document.getElementById("nowMeta");
+const seekBar = document.getElementById("seekBar");
+const curTime = document.getElementById("curTime");
+const durTime = document.getElementById("durTime");
+const playBtn = document.getElementById("playBtn");
+const heroPlayBtn = document.getElementById("heroPlayBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const back15Btn = document.getElementById("back15Btn");
+const fwd15Btn = document.getElementById("fwd15Btn");
+const speedBtn = document.getElementById("speedBtn");
+const autoNextBtn = document.getElementById("autoNextBtn");
+const sleepBtn = document.getElementById("sleepBtn");
+const timerNote = document.getElementById("timerNote");
+const doneSummary = document.getElementById("doneSummary");
+
+function safeGet(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v;
+  } catch (e) { return fallback; }
+}
+function safeSet(key, val) {
+  try { localStorage.setItem(key, String(val)); } catch (e) {}
+}
+
+let currentIdx = Math.max(0, Math.min(EPISODES.length - 1, (parseInt(safeGet("ab_last_ep", "1"), 10) || 1) - 1));
+let pendingSeek = parseFloat(safeGet("ab_last_time", "0")) || 0;
+let speedIdx = Math.max(0, SPEEDS.indexOf(parseFloat(safeGet("ab_speed", "1.0"))));
+let autoNext = safeGet("ab_auto_next", "1") !== "0";
+let sleepIdx = 0;
+let sleepDeadline = null;
+let sleepTick = null;
+
+function fmt(sec) {
+  if (!isFinite(sec) || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function renderList() {
+  let doneCount = 0;
+  epListEl.innerHTML = "";
+  EPISODES.forEach((ep, idx) => {
+    const isDone = safeGet("ab_done_" + ep.id, "0") === "1";
+    if (isDone) doneCount++;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ep-row" + (idx === currentIdx ? " active" : "");
+    btn.innerHTML = `
+      <span class="ep-num">${idx === currentIdx && !audio.paused ? "♪" : ep.id}</span>
+      <span class="ep-info">
+        <div class="ep-title">${ep.title}</div>
+        <div class="ep-desc">${ep.meta}</div>
+      </span>
+      <span class="ep-right">
+        <span>${ep.durText}</span>
+        ${isDone ? '<span class="ep-done">들음</span>' : ""}
+      </span>
+    `;
+    btn.addEventListener("click", () => selectEpisode(idx, true));
+    epListEl.appendChild(btn);
+  });
+  doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 1시간 52분` : "총 1시간 52분 14초";
+}
+
+function updateHeader() {
+  const ep = EPISODES[currentIdx];
+  nowLabel.textContent = `제${ep.id}화 · ${audio.paused ? "재생 대기" : "재생 중"}`;
+  nowTitle.textContent = ep.title;
+  nowMeta.textContent = ep.meta;
+  durTime.textContent = ep.durText;
+  playBtn.textContent = audio.paused ? "▶" : "⏸";
+  heroPlayBtn.textContent = currentIdx > 0 || pendingSeek > 10 ? `▶ 제${ep.id}화 이어서 듣기` : "▶ 1화부터 듣기";
+  renderList();
+}
+
+function selectEpisode(idx, autoplay) {
+  currentIdx = Math.max(0, Math.min(EPISODES.length - 1, idx));
+  const ep = EPISODES[currentIdx];
+  pendingSeek = 0;
+  audio.src = ep.file;
+  audio.playbackRate = SPEEDS[speedIdx];
+  seekBar.value = 0;
+  curTime.textContent = "00:00";
+  safeSet("ab_last_ep", ep.id);
+  safeSet("ab_last_time", "0");
+  updateHeader();
+  if (autoplay) {
+    audio.play().catch(() => {});
+  }
+}
+
+function togglePlay() {
+  if (!audio.src) {
+    const ep = EPISODES[currentIdx];
+    audio.src = ep.file;
+    audio.playbackRate = SPEEDS[speedIdx];
+  }
+  if (audio.paused) {
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+  }
+}
+
+function updateSleepUI() {
+  const mode = SLEEP_MODES[sleepIdx];
+  sleepBtn.textContent = mode.label;
+  sleepBtn.classList.toggle("active", sleepIdx !== 0);
+  if (sleepTick) { clearInterval(sleepTick); sleepTick = null; }
+  if (mode.key === "off") {
+    sleepDeadline = null;
+    timerNote.textContent = "";
+  } else if (mode.key === "end") {
+    sleepDeadline = null;
+    timerNote.textContent = "이번 화가 끝나면 자동으로 멈춥니다.";
+  } else {
+    const mins = parseInt(mode.key, 10);
+    sleepDeadline = Date.now() + mins * 60 * 1000;
+    const tick = () => {
+      const rem = Math.max(0, sleepDeadline - Date.now());
+      if (rem <= 0) {
+        audio.pause();
+        sleepIdx = 0;
+        updateSleepUI();
+        timerNote.textContent = "수면 타이머가 완료되어 재생을 멈췄습니다. 편안한 밤 되세요.";
+      } else {
+        timerNote.textContent = `${fmt(rem / 1000)} 뒤 자동 정지`;
+      }
+    };
+    tick();
+    sleepTick = setInterval(tick, 1000);
+  }
+}
+
+audio.addEventListener("loadedmetadata", () => {
+  seekBar.max = audio.duration || EPISODES[currentIdx].dur;
+  durTime.textContent = fmt(audio.duration || EPISODES[currentIdx].dur);
+  if (pendingSeek > 0 && pendingSeek < (audio.duration || 9999) - 2) {
+    audio.currentTime = pendingSeek;
+    curTime.textContent = fmt(pendingSeek);
+    seekBar.value = pendingSeek;
+  }
+});
+
+audio.addEventListener("timeupdate", () => {
+  if (!seekBar.matches(":active")) {
+    seekBar.value = audio.currentTime;
+  }
+  curTime.textContent = fmt(audio.currentTime);
+});
+
+audio.addEventListener("play", () => updateHeader());
+audio.addEventListener("pause", () => {
+  safeSet("ab_last_ep", EPISODES[currentIdx].id);
+  safeSet("ab_last_time", Math.floor(audio.currentTime));
+  updateHeader();
+});
+
+audio.addEventListener("ended", () => {
+  safeSet("ab_done_" + EPISODES[currentIdx].id, "1");
+  safeSet("ab_last_time", "0");
+  if (SLEEP_MODES[sleepIdx].key === "end") {
+    sleepIdx = 0;
+    updateSleepUI();
+    timerNote.textContent = "이번 화를 마치고 멈췄습니다. 편안한 밤 되세요.";
+    updateHeader();
+    return;
+  }
+  if (autoNext && currentIdx < EPISODES.length - 1) {
+    selectEpisode(currentIdx + 1, true);
+  } else {
+    updateHeader();
+  }
+});
+
+seekBar.addEventListener("change", () => {
+  audio.currentTime = parseFloat(seekBar.value) || 0;
+  safeSet("ab_last_time", Math.floor(audio.currentTime));
+});
+
+playBtn.addEventListener("click", togglePlay);
+heroPlayBtn.addEventListener("click", () => {
+  if (audio.paused) {
+    togglePlay();
+  }
+  document.getElementById("playerPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+prevBtn.addEventListener("click", () => selectEpisode((currentIdx - 1 + EPISODES.length) % EPISODES.length, !audio.paused));
+nextBtn.addEventListener("click", () => selectEpisode((currentIdx + 1) % EPISODES.length, !audio.paused));
+back15Btn.addEventListener("click", () => { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+fwd15Btn.addEventListener("click", () => { audio.currentTime = Math.min(audio.duration || 9999, audio.currentTime + 15); });
+
+speedBtn.addEventListener("click", () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  const s = SPEEDS[speedIdx];
+  audio.playbackRate = s;
+  speedBtn.textContent = `속도 ${s.toFixed(1)}x`;
+  speedBtn.classList.toggle("active", s !== 1.0);
+  safeSet("ab_speed", s.toFixed(1));
+});
+
+autoNextBtn.addEventListener("click", () => {
+  autoNext = !autoNext;
+  autoNextBtn.textContent = autoNext ? "자동 이어듣기 켬" : "자동 이어듣기 끔";
+  autoNextBtn.classList.toggle("active", autoNext);
+  safeSet("ab_auto_next", autoNext ? "1" : "0");
+});
+
+sleepBtn.addEventListener("click", () => {
+  sleepIdx = (sleepIdx + 1) % SLEEP_MODES.length;
+  updateSleepUI();
+});
+
+// Initialize (no localStorage writes on load!)
+audio.src = EPISODES[currentIdx].file;
+audio.playbackRate = SPEEDS[speedIdx];
+speedBtn.textContent = `속도 ${SPEEDS[speedIdx].toFixed(1)}x`;
+speedBtn.classList.toggle("active", SPEEDS[speedIdx] !== 1.0);
+autoNextBtn.textContent = autoNext ? "자동 이어듣기 켬" : "자동 이어듣기 끔";
+autoNextBtn.classList.toggle("active", autoNext);
+if (pendingSeek > 0) {
+  curTime.textContent = fmt(pendingSeek);
+}
+updateHeader();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("sw.js").catch(function() {});
+  });
+}
+</script>
+</body>
+</html>
