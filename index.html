@@ -573,7 +573,7 @@
         <input class="range" id="seekBar" type="range" min="0" max="100" step="0.5" value="0" aria-label="재생 위치">
         <div class="time-row">
           <span id="curTime">00:00</span>
-          <span id="durTime">10:35</span>
+          <span id="durTime">11:23</span>
         </div>
       </div>
 
@@ -600,7 +600,7 @@
   <div class="right-col">
     <div class="section-head">
       <h2>12통의 편지 목록</h2>
-      <span id="doneSummary">총 2시간 4분 6초</span>
+      <span id="doneSummary">총 2시간 4분 54초</span>
     </div>
 
     <div class="ep-list" id="epList"></div>
@@ -623,7 +623,7 @@
 <script>
 
 const EPISODES = [
-  { id: 1, file: "audio/ep01.m4a", title: "우리는 어디로 그렇게 서둘러 가는가", meta: "송영섭 대표 에세이 · 『AI 시대의 명상』", dur: 634.6, durText: "10:35" },
+  { id: 1, file: "audio/ep01.m4a", title: "우리는 어디로 그렇게 서둘러 가는가", meta: "송영섭 대표 에세이 · 『AI 시대의 명상』", dur: 682.6, durText: "11:23" },
   { id: 2, file: "audio/ep02.m4a", title: "밤에 잠이 안 올 때", meta: "세네카 · 마르쿠스 아우렐리우스 · 7-2장", dur: 563.1, durText: "09:23" },
   { id: 3, file: "audio/ep03.m4a", title: "내 뜻대로 안 될 때", meta: "에픽테토스 · 세네카 · 5-4장 · 6-2장", dur: 583.0, durText: "09:43" },
   { id: 4, file: "audio/ep04.m4a", title: "사람 관계에 지칠 때", meta: "쇼펜하우어 · 세네카 · 3-3장 · 8-3장", dur: 680.2, durText: "11:20" },
@@ -731,7 +731,7 @@ function renderList() {
     btn.addEventListener("click", () => selectEpisode(idx, true));
     epListEl.appendChild(btn);
   });
-  doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 2시간 4분` : "총 2시간 4분 6초";
+  doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 2시간 4분` : "총 2시간 4분 54초";
 }
 
 function updateDownloadLink() {

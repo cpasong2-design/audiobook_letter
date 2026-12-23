@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiobook-letter-v6";
+const CACHE_NAME = "audiobook-letter-v7";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
