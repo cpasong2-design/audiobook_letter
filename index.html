@@ -527,7 +527,7 @@
           <p class="cover-sub">『AI 시대의 명상』의 저자가 건네는<br>12통의 위로의 편지</p>
         </div>
         <div class="cover-bottom">
-          <div class="cover-author">송영섭 엮음 · 전 12화 · 2시간 7분</div>
+          <div class="cover-author">송영섭 엮음 · 전 12화 · 2시간 4분</div>
           <button class="cover-cta" id="heroPlayBtn" type="button">▶ 1화부터 듣기</button>
         </div>
       </div>
@@ -566,7 +566,7 @@
   <div class="right-col">
     <div class="section-head">
       <h2>12통의 편지 목록</h2>
-      <span id="doneSummary">총 2시간 7분 29초</span>
+      <span id="doneSummary">총 2시간 4분 6초</span>
     </div>
 
     <div class="ep-list" id="epList"></div>
@@ -589,17 +589,17 @@
 <script>
 const EPISODES = [
   { id: 1, file: "audio/ep01.m4a", title: "우리는 어디로 그렇게 서둘러 가는가", meta: "송영섭 대표 에세이 · 『AI 시대의 명상』", dur: 634.6, durText: "10:35" },
-  { id: 2, file: "audio/ep02.m4a", title: "밤에 잠이 안 올 때", meta: "세네카 · 마르쿠스 아우렐리우스 · 7-2장", dur: 564.8, durText: "09:25" },
-  { id: 3, file: "audio/ep03.m4a", title: "내 뜻대로 안 될 때", meta: "에픽테토스 · 세네카 · 5-4장 · 6-2장", dur: 609.3, durText: "10:09" },
-  { id: 4, file: "audio/ep04.m4a", title: "사람 관계에 지칠 때", meta: "쇼펜하우어 · 세네카 · 3-3장 · 8-3장", dur: 708.1, durText: "11:48" },
-  { id: 5, file: "audio/ep05.m4a", title: "몸이 아프고 나이 듦이 걱정될 때", meta: "상윳타 니까야(두 번째 화살) · 쇼펜하우어 · 6-5장 · 7-6장", dur: 625.0, durText: "10:25" },
-  { id: 6, file: "audio/ep06.m4a", title: "지나간 일이 후회될 때", meta: "니체(아모르 파티) · 칼 융 · 3-1장 · 에필로그", dur: 558.6, durText: "09:19" },
-  { id: 7, file: "audio/ep07.m4a", title: "아무 이유 없이 외로울 때", meta: "쇼펜하우어 · 니체 · 7-5장 · 8-1장", dur: 675.3, durText: "11:15" },
-  { id: 8, file: "audio/ep08.m4a", title: "화가 치밀고 억울할 때", meta: "마르쿠스 아우렐리우스 · 에픽테토스 · 3-4장 · 4-4장", dur: 672.8, durText: "11:13" },
-  { id: 9, file: "audio/ep09.m4a", title: "일과 책임이 버거울 때", meta: "세네카 · 칼 융 · 3-2장 · 3-5장", dur: 702.2, durText: "11:42" },
-  { id: 10, file: "audio/ep10.m4a", title: "나만 뒤처진 것 같을 때", meta: "니체 · 세네카 · 1-2장 · 1-4장", dur: 612.3, durText: "10:12" },
-  { id: 11, file: "audio/ep11.m4a", title: "돈·앞날이 불안할 때", meta: "에픽테토스 · 세네카 · 1-1장 · 4-6장", dur: 597.3, durText: "09:57" },
-  { id: 12, file: "audio/ep12.m4a", title: "오늘을 잘 닫고 싶을 때", meta: "마르쿠스 아우렐리우스 · 세네카 · 글림스 명상 · 에필로그", dur: 688.9, durText: "11:29" }
+  { id: 2, file: "audio/ep02.m4a", title: "밤에 잠이 안 올 때", meta: "세네카 · 마르쿠스 아우렐리우스 · 7-2장", dur: 563.1, durText: "09:23" },
+  { id: 3, file: "audio/ep03.m4a", title: "내 뜻대로 안 될 때", meta: "에픽테토스 · 세네카 · 5-4장 · 6-2장", dur: 583.0, durText: "09:43" },
+  { id: 4, file: "audio/ep04.m4a", title: "사람 관계에 지칠 때", meta: "쇼펜하우어 · 세네카 · 3-3장 · 8-3장", dur: 680.2, durText: "11:20" },
+  { id: 5, file: "audio/ep05.m4a", title: "몸이 아프고 나이 듦이 걱정될 때", meta: "상윳타 니까야(두 번째 화살) · 쇼펜하우어 · 6-5장 · 7-6장", dur: 618.5, durText: "10:18" },
+  { id: 6, file: "audio/ep06.m4a", title: "지나간 일이 후회될 때", meta: "니체(아모르 파티) · 칼 융 · 3-1장 · 에필로그", dur: 537.9, durText: "08:58" },
+  { id: 7, file: "audio/ep07.m4a", title: "아무 이유 없이 외로울 때", meta: "쇼펜하우어 · 니체 · 7-5장 · 8-1장", dur: 678.0, durText: "11:18" },
+  { id: 8, file: "audio/ep08.m4a", title: "화가 치밀고 억울할 때", meta: "마르쿠스 아우렐리우스 · 에픽테토스 · 3-4장 · 4-4장", dur: 628.5, durText: "10:29" },
+  { id: 9, file: "audio/ep09.m4a", title: "일과 책임이 버거울 때", meta: "세네카 · 칼 융 · 3-2장 · 3-5장", dur: 678.3, durText: "11:18" },
+  { id: 10, file: "audio/ep10.m4a", title: "나만 뒤처진 것 같을 때", meta: "니체 · 세네카 · 1-2장 · 1-4장", dur: 608.9, durText: "10:09" },
+  { id: 11, file: "audio/ep11.m4a", title: "돈·앞날이 불안할 때", meta: "에픽테토스 · 세네카 · 1-1장 · 4-6장", dur: 613.7, durText: "10:14" },
+  { id: 12, file: "audio/ep12.m4a", title: "오늘을 잘 닫고 싶을 때", meta: "마르쿠스 아우렐리우스 · 세네카 · 글림스 명상 · 에필로그", dur: 621.1, durText: "10:21" }
 ];
 
 const SPEEDS = [0.9, 1.0, 1.1, 1.2];
@@ -678,7 +678,7 @@ function renderList() {
     btn.addEventListener("click", () => selectEpisode(idx, true));
     epListEl.appendChild(btn);
   });
-  doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 2시간 7분` : "총 2시간 7분 29초";
+  doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 2시간 4분` : "총 2시간 4분 6초";
 }
 
 function updateHeader() {
