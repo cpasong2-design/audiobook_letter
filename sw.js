@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiobook-letter-v5";
+const CACHE_NAME = "audiobook-letter-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -27,17 +27,46 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Let audio streaming requests pass directly to network (Range support)
-  if (url.pathname.endsWith(".m4a") || url.pathname.endsWith(".mp3")) return;
+  if (url.origin !== self.location.origin) return;
+
+  // Let audio streaming requests pass straight to network for HTTP 206 Range support
+  if (/\.(m4a|mp3)$/i.test(url.pathname)) return;
+  if (req.headers.get("range")) return;
+
+  // HTML navigation: network-first so updates appear immediately, cache as offline fallback
+  const isHTML =
+    req.mode === "navigate" ||
+    url.pathname.endsWith("/index.html") ||
+    url.pathname.endsWith("/");
+  if (isHTML) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((cached) => cached || caches.match("./index.html"))
+        )
+    );
+    return;
+  }
+
+  // Static assets (cover, icons, manifest): stale-while-revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
-      const fetched = fetch(req).then((res) => {
-        if (res && res.ok && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
+      const fetched = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
       return cached || fetched;
     })
   );

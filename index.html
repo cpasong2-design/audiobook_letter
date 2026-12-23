@@ -354,6 +354,37 @@
     min-height: 16px;
   }
 
+  .status-note {
+    display: none;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .status-note.show { display: block; }
+  .status-note.warn { color: var(--gold); }
+
+  .bg-tip {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--dim);
+    text-align: center;
+  }
+
+  .bg-tip.inapp { color: var(--gold); }
+
+  a.chip-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
   /* Episode List */
   .section-head {
     display: flex;
@@ -558,8 +589,11 @@
         <button class="chip-btn" id="speedBtn" type="button">속도 1.0x</button>
         <button class="chip-btn active" id="autoNextBtn" type="button">자동 이어듣기 켬</button>
         <button class="chip-btn" id="sleepBtn" type="button">수면 타이머 꺼짐</button>
+        <a class="chip-btn" id="downloadBtn" href="audio/ep01.m4a" download="불안에_흔들리는_당신에게_01화.m4a" aria-label="제1화 오디오 파일 내려받기">⬇ 이번 화 저장</a>
       </div>
       <div class="timer-note" id="timerNote"></div>
+      <div class="status-note" id="statusNote" role="status" aria-live="polite"></div>
+      <p class="bg-tip" id="bgTip" role="note"></p>
     </div>
   </div>
 
@@ -584,9 +618,10 @@
   </div>
 </div>
 
-<audio id="audio" preload="metadata"></audio>
+<audio id="audio" preload="metadata" playsinline webkit-playsinline></audio>
 
 <script>
+
 const EPISODES = [
   { id: 1, file: "audio/ep01.m4a", title: "우리는 어디로 그렇게 서둘러 가는가", meta: "송영섭 대표 에세이 · 『AI 시대의 명상』", dur: 634.6, durText: "10:35" },
   { id: 2, file: "audio/ep02.m4a", title: "밤에 잠이 안 올 때", meta: "세네카 · 마르쿠스 아우렐리우스 · 7-2장", dur: 563.1, durText: "09:23" },
@@ -629,6 +664,9 @@ const autoNextBtn = document.getElementById("autoNextBtn");
 const sleepBtn = document.getElementById("sleepBtn");
 const timerNote = document.getElementById("timerNote");
 const doneSummary = document.getElementById("doneSummary");
+const statusNote = document.getElementById("statusNote");
+const bgTip = document.getElementById("bgTip");
+const downloadBtn = document.getElementById("downloadBtn");
 
 function safeGet(key, fallback) {
   try {
@@ -648,11 +686,26 @@ let sleepIdx = 0;
 let sleepDeadline = null;
 let sleepTick = null;
 
+// Background-playback resilience state
+let pendingAutoplay = false;
+let playIntent = false;
+let retryCount = 0;
+let isReloading = false;
+let lastPersistAt = 0;
+let lastPositionSyncAt = 0;
+let stallTimer = null;
+let lastTickTime = -1;
+const MAX_AUTO_RETRIES = 2;
+
 function fmt(sec) {
   if (!isFinite(sec) || sec < 0) return "00:00";
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function getKnownDuration() {
+  return isFinite(audio.duration) && audio.duration > 0 ? audio.duration : EPISODES[currentIdx].dur;
 }
 
 function renderList() {
@@ -681,6 +734,15 @@ function renderList() {
   doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 2시간 4분` : "총 2시간 4분 6초";
 }
 
+function updateDownloadLink() {
+  if (!downloadBtn) return;
+  const ep = EPISODES[currentIdx];
+  const num = String(ep.id).padStart(2, "0");
+  downloadBtn.href = ep.file;
+  downloadBtn.setAttribute("download", "불안에_흔들리는_당신에게_" + num + "화.m4a");
+  downloadBtn.setAttribute("aria-label", "제" + ep.id + "화 " + ep.title + " 오디오 파일 내려받기");
+}
+
 function updateHeader() {
   const ep = EPISODES[currentIdx];
   nowLabel.textContent = `제${ep.id}화 · ${audio.paused ? "재생 대기" : "재생 중"}`;
@@ -689,22 +751,251 @@ function updateHeader() {
   durTime.textContent = ep.durText;
   playBtn.textContent = audio.paused ? "▶" : "⏸";
   heroPlayBtn.textContent = currentIdx > 0 || pendingSeek > 10 ? `▶ 제${ep.id}화 이어서 듣기` : "▶ 1화부터 듣기";
+  updateDownloadLink();
   renderList();
+}
+
+function setStatus(msg, warn) {
+  if (!statusNote) return;
+  if (!msg) {
+    statusNote.textContent = "";
+    statusNote.classList.remove("show", "warn");
+    return;
+  }
+  statusNote.textContent = msg;
+  statusNote.classList.add("show");
+  statusNote.classList.toggle("warn", !!warn);
+}
+
+function clearStatus() {
+  setStatus("");
+}
+
+/* ---------- Media Session (lock screen / notification controls) ---------- */
+const hasMediaSession = "mediaSession" in navigator;
+const mediaArtwork = [
+  { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+  { src: "icon-512.png", sizes: "512x512", type: "image/png" },
+  { src: "cover.jpg", sizes: "864x1152", type: "image/jpeg" }
+].map(function (item) {
+  var url = item.src;
+  try { url = new URL(item.src, document.baseURI).href; } catch (e) {}
+  return { src: url, sizes: item.sizes, type: item.type };
+});
+
+function updateMediaMetadata() {
+  if (!hasMediaSession || typeof window.MediaMetadata !== "function") return;
+  const ep = EPISODES[currentIdx];
+  try {
+    navigator.mediaSession.metadata = new window.MediaMetadata({
+      title: ep.id + "화. " + ep.title,
+      artist: "송영섭",
+      album: "불안에 흔들리는 당신에게",
+      artwork: mediaArtwork
+    });
+  } catch (e) {}
+}
+
+function updateMediaPlaybackState() {
+  if (!hasMediaSession) return;
+  try {
+    if (audio.ended) {
+      navigator.mediaSession.playbackState = "none";
+    } else if (audio.paused) {
+      navigator.mediaSession.playbackState = "paused";
+    } else {
+      navigator.mediaSession.playbackState = "playing";
+    }
+  } catch (e) {}
+}
+
+function updateMediaPositionState(force) {
+  if (!hasMediaSession) return;
+  try {
+    if (typeof navigator.mediaSession.setPositionState !== "function") return;
+    const now = Date.now();
+    if (!force && now - lastPositionSyncAt < 1000) return;
+    lastPositionSyncAt = now;
+    const duration = audio.duration;
+    if (!isFinite(duration) || duration <= 0) return;
+    let position = audio.currentTime;
+    if (!isFinite(position) || position < 0) position = 0;
+    if (position > duration) position = duration;
+    let rate = audio.playbackRate;
+    if (!isFinite(rate) || rate <= 0) rate = 1;
+    navigator.mediaSession.setPositionState({ duration: duration, playbackRate: rate, position: position });
+  } catch (e) {}
+}
+
+function setMediaSessionHandler(action, handler) {
+  if (!hasMediaSession) return;
+  try {
+    if (typeof navigator.mediaSession.setActionHandler === "function") {
+      navigator.mediaSession.setActionHandler(action, handler);
+    }
+  } catch (e) { /* action not supported on this browser */ }
+}
+
+function setupMediaSession() {
+  if (!hasMediaSession) return;
+  setMediaSessionHandler("play", function () {
+    retryCount = 0;
+    clearStatus();
+    safePlay();
+  });
+  setMediaSessionHandler("pause", function () { safePause(); });
+  setMediaSessionHandler("stop", function () {
+    safePause();
+    updateMediaPlaybackState();
+  });
+  setMediaSessionHandler("previoustrack", function () {
+    selectEpisode((currentIdx - 1 + EPISODES.length) % EPISODES.length, true);
+  });
+  setMediaSessionHandler("nexttrack", function () {
+    selectEpisode((currentIdx + 1) % EPISODES.length, true);
+  });
+  setMediaSessionHandler("seekbackward", function (details) {
+    const offset = details && isFinite(details.seekOffset) ? Math.abs(details.seekOffset) : 15;
+    seekBy(-(offset || 15));
+  });
+  setMediaSessionHandler("seekforward", function (details) {
+    const offset = details && isFinite(details.seekOffset) ? Math.abs(details.seekOffset) : 15;
+    seekBy(offset || 15);
+  });
+  setMediaSessionHandler("seekto", function (details) {
+    if (!details || typeof details.seekTime !== "number" || !isFinite(details.seekTime)) return;
+    if (details.fastSeek && typeof audio.fastSeek === "function") {
+      try { audio.fastSeek(details.seekTime); } catch (e) { seekTo(details.seekTime); }
+    } else {
+      seekTo(details.seekTime);
+    }
+  });
+  updateMediaMetadata();
+  updateMediaPlaybackState();
+  updateMediaPositionState(true);
+}
+
+/* ---------- Playback persistence ---------- */
+function persistState(force) {
+  const now = Date.now();
+  if (!force && now - lastPersistAt < 4000) return;
+  lastPersistAt = now;
+  const ep = EPISODES[currentIdx];
+  safeSet("ab_last_ep", ep.id);
+  if (!audio.ended && !isReloading && isFinite(audio.currentTime) && audio.currentTime > 0) {
+    safeSet("ab_last_time", Math.floor(audio.currentTime));
+  }
+  safeSet("ab_speed", SPEEDS[speedIdx].toFixed(1));
+}
+
+/* ---------- Seeking ---------- */
+function seekTo(seconds) {
+  const duration = getKnownDuration();
+  const target = Math.max(0, Math.min(duration, Number(seconds) || 0));
+  try { audio.currentTime = target; } catch (e) {}
+  safeSet("ab_last_time", Math.floor(target));
+  if (!seekBar.matches(":active")) seekBar.value = target;
+  curTime.textContent = fmt(target);
+  updateMediaPositionState(true);
+}
+
+function seekBy(delta) {
+  seekTo((isFinite(audio.currentTime) ? audio.currentTime : 0) + delta);
+}
+
+/* ---------- Safe play / pause wrappers ---------- */
+function safePlay() {
+  playIntent = true;
+  try {
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        playIntent = false;
+        if (err && err.name === "NotAllowedError") {
+          setStatus("재생을 시작하려면 ▶ 버튼을 한 번 눌러 주세요.", true);
+        }
+        updateMediaPlaybackState();
+      });
+    }
+  } catch (e) { playIntent = false; }
+}
+
+function safePause() {
+  playIntent = false;
+  try { audio.pause(); } catch (e) {}
+}
+
+/* ---------- Error / stall recovery (bounded retries) ---------- */
+function clearStallTimer() {
+  if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
+}
+
+function retryCurrentSource() {
+  clearStallTimer();
+  if (retryCount >= MAX_AUTO_RETRIES) {
+    playIntent = false;
+    isReloading = false;
+    setStatus("네트워크 연결이 끊긴 것 같아요. 연결을 확인한 뒤 ▶를 눌러 다시 이어 들을 수 있어요.", true);
+    updateMediaPlaybackState();
+    return;
+  }
+  retryCount += 1;
+  const ep = EPISODES[currentIdx];
+  const resumeAt = isFinite(audio.currentTime) && audio.currentTime > 0.5
+    ? audio.currentTime
+    : (pendingSeek > 0 ? pendingSeek : 0);
+  const wantPlay = playIntent || !audio.paused;
+  setStatus("연결이 잠시 불안정해 다시 연결하고 있어요 (" + retryCount + "/" + MAX_AUTO_RETRIES + ")…");
+  pendingSeek = resumeAt;
+  pendingAutoplay = wantPlay;
+  isReloading = true;
+  try {
+    audio.src = ep.file + "?r=" + retryCount;
+    audio.load();
+    audio.defaultPlaybackRate = SPEEDS[speedIdx];
+    audio.playbackRate = SPEEDS[speedIdx];
+  } catch (e) {
+    isReloading = false;
+  }
+  updateMediaPlaybackState();
+}
+
+function armStallWatch() {
+  if (!playIntent || audio.paused || audio.ended) return;
+  clearStallTimer();
+  const at = audio.currentTime;
+  stallTimer = setTimeout(function () {
+    stallTimer = null;
+    if (!playIntent || audio.paused || audio.ended) return;
+    if (audio.currentTime > at + 0.05) return;
+    retryCurrentSource();
+  }, 6000);
 }
 
 function selectEpisode(idx, autoplay) {
   currentIdx = Math.max(0, Math.min(EPISODES.length - 1, idx));
   const ep = EPISODES[currentIdx];
   pendingSeek = 0;
+  pendingAutoplay = false;
+  retryCount = 0;
+  clearStallTimer();
+  clearStatus();
+  isReloading = true;
   audio.src = ep.file;
+  audio.defaultPlaybackRate = SPEEDS[speedIdx];
   audio.playbackRate = SPEEDS[speedIdx];
   seekBar.value = 0;
   curTime.textContent = "00:00";
   safeSet("ab_last_ep", ep.id);
   safeSet("ab_last_time", "0");
   updateHeader();
+  updateMediaMetadata();
+  updateMediaPlaybackState();
   if (autoplay) {
-    audio.play().catch(() => {});
+    safePlay();
+  } else {
+    playIntent = false;
   }
 }
 
@@ -712,13 +1003,25 @@ function togglePlay() {
   if (!audio.src) {
     const ep = EPISODES[currentIdx];
     audio.src = ep.file;
+    audio.defaultPlaybackRate = SPEEDS[speedIdx];
     audio.playbackRate = SPEEDS[speedIdx];
   }
   if (audio.paused) {
-    audio.play().catch(() => {});
+    retryCount = 0;
+    clearStatus();
+    safePlay();
   } else {
-    audio.pause();
+    safePause();
   }
+}
+
+function checkSleepDeadline() {
+  if (!sleepDeadline) return;
+  if (Date.now() < sleepDeadline) return;
+  safePause();
+  sleepIdx = 0;
+  updateSleepUI();
+  timerNote.textContent = "수면 타이머가 완료되어 재생을 멈췄습니다. 편안한 밤 되세요.";
 }
 
 function updateSleepUI() {
@@ -738,7 +1041,7 @@ function updateSleepUI() {
     const tick = () => {
       const rem = Math.max(0, sleepDeadline - Date.now());
       if (rem <= 0) {
-        audio.pause();
+        safePause();
         sleepIdx = 0;
         updateSleepUI();
         timerNote.textContent = "수면 타이머가 완료되어 재생을 멈췄습니다. 편안한 밤 되세요.";
@@ -752,12 +1055,21 @@ function updateSleepUI() {
 }
 
 audio.addEventListener("loadedmetadata", () => {
-  seekBar.max = audio.duration || EPISODES[currentIdx].dur;
-  durTime.textContent = fmt(audio.duration || EPISODES[currentIdx].dur);
-  if (pendingSeek > 0 && pendingSeek < (audio.duration || 9999) - 2) {
-    audio.currentTime = pendingSeek;
+  isReloading = false;
+  const duration = getKnownDuration();
+  seekBar.max = duration;
+  durTime.textContent = fmt(duration);
+  if (pendingSeek > 0 && pendingSeek < duration - 2) {
+    try { audio.currentTime = pendingSeek; } catch (e) {}
     curTime.textContent = fmt(pendingSeek);
     seekBar.value = pendingSeek;
+  }
+  updateMediaMetadata();
+  updateMediaPlaybackState();
+  updateMediaPositionState(true);
+  if (pendingAutoplay) {
+    pendingAutoplay = false;
+    safePlay();
   }
 });
 
@@ -766,40 +1078,106 @@ audio.addEventListener("timeupdate", () => {
     seekBar.value = audio.currentTime;
   }
   curTime.textContent = fmt(audio.currentTime);
+  if (audio.currentTime !== lastTickTime) {
+    lastTickTime = audio.currentTime;
+    retryCount = 0;
+    clearStallTimer();
+    if (statusNote && statusNote.classList.contains("show")) clearStatus();
+    checkSleepDeadline();
+  }
+  persistState(false);
+  updateMediaPositionState(false);
 });
 
-audio.addEventListener("play", () => updateHeader());
-audio.addEventListener("pause", () => {
-  safeSet("ab_last_ep", EPISODES[currentIdx].id);
-  safeSet("ab_last_time", Math.floor(audio.currentTime));
+audio.addEventListener("play", () => {
+  playIntent = true;
+  clearStallTimer();
+  clearStatus();
   updateHeader();
+  updateMediaMetadata();
+  updateMediaPlaybackState();
+  updateMediaPositionState(true);
+});
+
+audio.addEventListener("pause", () => {
+  if (!audio.ended && !isReloading) {
+    persistState(true);
+  }
+  updateHeader();
+  updateMediaPlaybackState();
+  updateMediaPositionState(true);
 });
 
 audio.addEventListener("ended", () => {
-  safeSet("ab_done_" + EPISODES[currentIdx].id, "1");
+  const ep = EPISODES[currentIdx];
+  safeSet("ab_done_" + ep.id, "1");
   safeSet("ab_last_time", "0");
+  retryCount = 0;
+  clearStallTimer();
+  clearStatus();
   if (SLEEP_MODES[sleepIdx].key === "end") {
     sleepIdx = 0;
+    playIntent = false;
     updateSleepUI();
     timerNote.textContent = "이번 화를 마치고 멈췄습니다. 편안한 밤 되세요.";
     updateHeader();
+    updateMediaPlaybackState();
     return;
   }
   if (autoNext && currentIdx < EPISODES.length - 1) {
+    // Advance immediately — no timers here (they are throttled with the screen off)
     selectEpisode(currentIdx + 1, true);
   } else {
+    playIntent = false;
     updateHeader();
+    updateMediaPlaybackState();
   }
 });
 
+audio.addEventListener("seeked", () => {
+  updateMediaPositionState(true);
+});
+
+audio.addEventListener("ratechange", () => {
+  updateMediaPositionState(true);
+});
+
+audio.addEventListener("error", () => {
+  const code = audio.error ? audio.error.code : 0;
+  if (code === 1) return; // MEDIA_ERR_ABORTED: source switched mid-load, not a failure
+  if (!code) return;
+  retryCurrentSource();
+});
+
+audio.addEventListener("stalled", armStallWatch);
+audio.addEventListener("waiting", armStallWatch);
+audio.addEventListener("playing", () => {
+  clearStallTimer();
+  if (statusNote && statusNote.classList.contains("show")) clearStatus();
+});
+audio.addEventListener("canplay", clearStallTimer);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    persistState(true);
+  } else {
+    updateHeader();
+    updateMediaMetadata();
+    updateMediaPlaybackState();
+    updateMediaPositionState(true);
+  }
+});
+window.addEventListener("pagehide", () => { persistState(true); });
+window.addEventListener("beforeunload", () => { persistState(true); });
+
 seekBar.addEventListener("change", () => {
-  audio.currentTime = parseFloat(seekBar.value) || 0;
-  safeSet("ab_last_time", Math.floor(audio.currentTime));
+  seekTo(parseFloat(seekBar.value) || 0);
 });
 
 playBtn.addEventListener("click", togglePlay);
 heroPlayBtn.addEventListener("click", () => {
   if (audio.paused) {
+    retryCount = 0;
     togglePlay();
   }
   document.getElementById("playerPanel").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -807,16 +1185,18 @@ heroPlayBtn.addEventListener("click", () => {
 
 prevBtn.addEventListener("click", () => selectEpisode((currentIdx - 1 + EPISODES.length) % EPISODES.length, !audio.paused));
 nextBtn.addEventListener("click", () => selectEpisode((currentIdx + 1) % EPISODES.length, !audio.paused));
-back15Btn.addEventListener("click", () => { audio.currentTime = Math.max(0, audio.currentTime - 15); });
-fwd15Btn.addEventListener("click", () => { audio.currentTime = Math.min(audio.duration || 9999, audio.currentTime + 15); });
+back15Btn.addEventListener("click", () => { seekBy(-15); });
+fwd15Btn.addEventListener("click", () => { seekBy(15); });
 
 speedBtn.addEventListener("click", () => {
   speedIdx = (speedIdx + 1) % SPEEDS.length;
   const s = SPEEDS[speedIdx];
+  audio.defaultPlaybackRate = s;
   audio.playbackRate = s;
   speedBtn.textContent = `속도 ${s.toFixed(1)}x`;
   speedBtn.classList.toggle("active", s !== 1.0);
   safeSet("ab_speed", s.toFixed(1));
+  updateMediaPositionState(true);
 });
 
 autoNextBtn.addEventListener("click", () => {
@@ -831,8 +1211,31 @@ sleepBtn.addEventListener("click", () => {
   updateSleepUI();
 });
 
+/* ---------- In-app browser tip ---------- */
+function detectInAppBrowser() {
+  const ua = navigator.userAgent || "";
+  if (/KAKAOTALK|Instagram|NAVER|FBAN|FBAV|Line\/|Twitter|DaumApps|MicroMessenger|Pickle/i.test(ua)) return true;
+  if (/Android/i.test(ua) && /; wv\)/i.test(ua)) return true;
+  if (/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua)) return true;
+  if (typeof window.ReactNativeWebView !== "undefined") return true;
+  return false;
+}
+
+function initBackgroundTip() {
+  if (!bgTip) return;
+  if (detectInAppBrowser()) {
+    bgTip.classList.add("inapp");
+    bgTip.textContent = "앱 안 브라우저에서는 화면이 꺼지면 재생이 멈출 수 있어요. Chrome·Safari에서 열면 잠금 화면에서도 이어 들을 수 있습니다.";
+  } else {
+    bgTip.textContent = "화면이 꺼질 때 재생이 멈추면, Chrome·Safari에서 열면 잠금 화면에서도 이어 들을 수 있습니다.";
+  }
+}
+
 // Initialize (no localStorage writes on load!)
+audio.setAttribute("playsinline", "");
+audio.setAttribute("webkit-playsinline", "");
 audio.src = EPISODES[currentIdx].file;
+audio.defaultPlaybackRate = SPEEDS[speedIdx];
 audio.playbackRate = SPEEDS[speedIdx];
 speedBtn.textContent = `속도 ${SPEEDS[speedIdx].toFixed(1)}x`;
 speedBtn.classList.toggle("active", SPEEDS[speedIdx] !== 1.0);
@@ -842,6 +1245,8 @@ if (pendingSeek > 0) {
   curTime.textContent = fmt(pendingSeek);
 }
 updateHeader();
+setupMediaSession();
+initBackgroundTip();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
