@@ -542,7 +542,7 @@
         <input class="range" id="seekBar" type="range" min="0" max="100" step="0.5" value="0" aria-label="재생 위치">
         <div class="time-row">
           <span id="curTime">00:00</span>
-          <span id="durTime">09:46</span>
+          <span id="durTime">10:55</span>
         </div>
       </div>
 
@@ -566,7 +566,7 @@
   <div class="right-col">
     <div class="section-head">
       <h2>12통의 편지 목록</h2>
-      <span id="doneSummary">총 1시간 52분 14초</span>
+      <span id="doneSummary">총 1시간 57분 57초</span>
     </div>
 
     <div class="ep-list" id="epList"></div>
@@ -588,17 +588,17 @@
 
 <script>
 const EPISODES = [
-  { id: 1, file: "audio/ep01.m4a", title: "밤에 잠이 안 올 때", meta: "세네카 · 마르쿠스 아우렐리우스 · 7-2장", dur: 586.3, durText: "09:46" },
-  { id: 2, file: "audio/ep02.m4a", title: "내 뜻대로 안 될 때", meta: "에픽테토스 · 세네카 · 5-4장 · 6-2장", dur: 573.4, durText: "09:33" },
-  { id: 3, file: "audio/ep03.m4a", title: "사람 관계에 지칠 때", meta: "쇼펜하우어 · 세네카 · 3-3장 · 8-3장", dur: 568.4, durText: "09:28" },
-  { id: 4, file: "audio/ep04.m4a", title: "몸이 아프고 나이 듦이 걱정될 때", meta: "상윳타 니까야(두 번째 화살) · 쇼펜하우어 · 6-5장 · 7-6장", dur: 590.9, durText: "09:51" },
-  { id: 5, file: "audio/ep05.m4a", title: "지나간 일이 후회될 때", meta: "니체(아모르 파티) · 칼 융 · 3-1장 · 에필로그", dur: 514.4, durText: "08:34" },
+  { id: 1, file: "audio/ep01.m4a", title: "밤에 잠이 안 올 때", meta: "세네카 · 마르쿠스 아우렐리우스 · 7-2장", dur: 654.9, durText: "10:55" },
+  { id: 2, file: "audio/ep02.m4a", title: "내 뜻대로 안 될 때", meta: "에픽테토스 · 세네카 · 5-4장 · 6-2장", dur: 587.9, durText: "09:48" },
+  { id: 3, file: "audio/ep03.m4a", title: "사람 관계에 지칠 때", meta: "쇼펜하우어 · 세네카 · 3-3장 · 8-3장", dur: 635.7, durText: "10:36" },
+  { id: 4, file: "audio/ep04.m4a", title: "몸이 아프고 나이 듦이 걱정될 때", meta: "상윳타 니까야(두 번째 화살) · 쇼펜하우어 · 6-5장 · 7-6장", dur: 607.1, durText: "10:07" },
+  { id: 5, file: "audio/ep05.m4a", title: "지나간 일이 후회될 때", meta: "니체(아모르 파티) · 칼 융 · 3-1장 · 에필로그", dur: 564.1, durText: "09:24" },
   { id: 6, file: "audio/ep06.m4a", title: "마음이 조급하고 분주할 때", meta: "세네카 · 에픽테토스 · 1-1장 · 2-1장", dur: 555.7, durText: "09:16" },
-  { id: 7, file: "audio/ep07.m4a", title: "아무 이유 없이 외로울 때", meta: "쇼펜하우어 · 니체 · 7-5장 · 8-1장", dur: 555.6, durText: "09:16" },
+  { id: 7, file: "audio/ep07.m4a", title: "아무 이유 없이 외로울 때", meta: "쇼펜하우어 · 니체 · 7-5장 · 8-1장", dur: 599.4, durText: "09:59" },
   { id: 8, file: "audio/ep08.m4a", title: "화가 치밀고 억울할 때", meta: "마르쿠스 아우렐리우스 · 에픽테토스 · 3-4장 · 4-4장", dur: 546.9, durText: "09:07" },
   { id: 9, file: "audio/ep09.m4a", title: "일과 책임이 버거울 때", meta: "세네카 · 칼 융 · 3-2장 · 3-5장", dur: 540.8, durText: "09:01" },
-  { id: 10, file: "audio/ep10.m4a", title: "나만 뒤처진 것 같을 때", meta: "니체 · 세네카 · 1-2장 · 1-4장", dur: 557.4, durText: "09:17" },
-  { id: 11, file: "audio/ep11.m4a", title: "돈·앞날이 불안할 때", meta: "에픽테토스 · 세네카 · 1-1장 · 4-6장", dur: 569.8, durText: "09:30" },
+  { id: 10, file: "audio/ep10.m4a", title: "나만 뒤처진 것 같을 때", meta: "니체 · 세네카 · 1-2장 · 1-4장", dur: 612.3, durText: "10:12" },
+  { id: 11, file: "audio/ep11.m4a", title: "돈·앞날이 불안할 때", meta: "에픽테토스 · 세네카 · 1-1장 · 4-6장", dur: 597.3, durText: "09:57" },
   { id: 12, file: "audio/ep12.m4a", title: "오늘을 잘 닫고 싶을 때", meta: "마르쿠스 아우렐리우스 · 세네카 · 글림스 명상 · 에필로그", dur: 575.2, durText: "09:35" }
 ];
 
@@ -678,7 +678,7 @@ function renderList() {
     btn.addEventListener("click", () => selectEpisode(idx, true));
     epListEl.appendChild(btn);
   });
-  doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 1시간 52분` : "총 1시간 52분 14초";
+  doneSummary.textContent = doneCount > 0 ? `${doneCount}/12편 들음 · 총 1시간 57분` : "총 1시간 57분 57초";
 }
 
 function updateHeader() {
